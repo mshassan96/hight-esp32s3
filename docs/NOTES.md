@@ -19,7 +19,7 @@ Files:
 | `secrets.h` | PRIVATE. Hotspot name and password typed by the owner. Listed in `.gitignore`, must never be committed or shared. |
 | `.gitignore` | Ignores `secrets.h` and `build_opt.h`. |
 | `README.md` | Summary, setup and demo script (project root). |
-| `docs/` | This file, `RESULTS.md` (raw data) and `SLIDES.md` (slide text). |
+| `docs/` | This file and `RESULTS.md` (raw data). |
 
 ## Where the cipher's values came from
 

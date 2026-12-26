@@ -187,6 +187,5 @@ The file is listed in `.gitignore`. Never commit it and never paste its contents
 |---|---|
 | `NOTES.md` | Full notes, method, results and limits |
 | `RESULTS.md` | The raw measurements from both runs, the saved results, the worked decryption examples, and how to check a reading by hand |
-| `SLIDES.md` | The slide text in plain Markdown |
 
 You do not need the board or the sensor to follow the project: the numbers, the test vectors and the captured examples are all written down, and `docs/RESULTS.md` shows how to check a reading by hand.
