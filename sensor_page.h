@@ -65,8 +65,8 @@ static const char SENSOR_PAGE[] PROGMEM = R"HTML(<!DOCTYPE html>
   </div>
 
   <section class="card">
-    <h2>Temperature over the last 2 minutes</h2>
-    <div class="dim small">One point every 2 seconds, taken from the readings this page has decoded. The DHT11 is a coarse sensor, so the line moves in small steps.</div>
+    <h2>Temperature and humidity over the last 2 minutes</h2>
+    <div class="dim small">One point every 2 seconds, taken from the readings this page has decoded. The colored line is temperature (left axis). The thin dashed grey line is humidity (right axis). The DHT11 is a coarse sensor, so the lines move in small steps.</div>
     <div id="graph"></div>
     <p><button class="ghost" id="clear">Clear graph</button></p>
   </section>
@@ -234,9 +234,12 @@ function render() {
 function drawGraph() {
   const el = $("graph");
   if (hist.length < 2) { el.innerHTML = '<div class="empty">Collecting readings. A line appears after two.</div>'; return; }
-  const W = 1100, H = 320, L = 50, R = 18, T = 16, B = 36, n = hist.length;
+  const W = 1100, H = 320, L = 50, R = 54, T = 16, B = 36, n = hist.length;
   let lo = Math.floor(Math.min(...hist.map(p => p.t)) - 1), hi = Math.ceil(Math.max(...hist.map(p => p.t)) + 1);
   if (hi - lo < 6) { lo = Math.floor((hi + lo) / 2 - 3); hi = lo + 6; }
+  let hlo = Math.floor(Math.min(...hist.map(p => p.h)) - 2), hhi = Math.ceil(Math.max(...hist.map(p => p.h)) + 2);
+  if (hhi - hlo < 10) { hlo = Math.floor((hhi + hlo) / 2 - 5); hhi = hlo + 10; }
+  const yh = v => T + (H - T - B) * (1 - (v - hlo) / (hhi - hlo));
   const x = i => L + (W - L - R) * (i + MAXN - n) / (MAXN - 1);
   const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   const dim = 'style="fill:var(--dim)" font-size="12"';
@@ -245,6 +248,8 @@ function drawGraph() {
     const v = lo + (hi - lo) * k / 4;
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--line)"/>' +
          '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" ' + dim + ">" + v.toFixed(1) + "</text>";
+    const hv = hlo + (hhi - hlo) * k / 4;
+    g += '<text x="' + (W - R + 6) + '" y="' + (y(v) + 4) + '" ' + dim + ' opacity=".8">' + hv.toFixed(0) + "%</text>";
   }
   [[14, "14\u00b0C"], [30, "30\u00b0C"]].forEach(r => {
     if (r[0] > lo && r[0] < hi)
@@ -253,13 +258,17 @@ function drawGraph() {
   });
   g += '<text x="' + x(0) + '" y="' + (H - 10) + '" ' + dim + ">" + Math.round((n - 1) * 2) + " s ago</text>" +
        '<text x="' + (W - R) + '" y="' + (H - 10) + '" text-anchor="end" ' + dim + ">now</text>" +
-       '<text transform="translate(12 ' + (T + H - B) / 2 + ') rotate(-90)" text-anchor="middle" ' + dim + ">Temperature (&deg;C)</text>";
+       '<text transform="translate(12 ' + (T + H - B) / 2 + ') rotate(-90)" text-anchor="middle" ' + dim + ">Temperature (&deg;C)</text>" +
+       '<text transform="translate(' + (W - 6) + ' ' + (T + H - B) / 2 + ') rotate(90)" text-anchor="middle" ' + dim + ">Humidity (%)</text>";
   for (let i = 1; i < n; i++)
     g += '<line x1="' + x(i - 1) + '" y1="' + y(hist[i - 1].t) + '" x2="' + x(i) + '" y2="' + y(hist[i].t) +
          '" stroke-width="3" stroke-linecap="round" stroke="' + tempColor(hist[i].t) + '"/>';
+  let hp = "";
+  for (let i = 0; i < n; i++) hp += (i ? "L" : "M") + x(i).toFixed(1) + " " + yh(hist[i].h).toFixed(1);
+  g += '<path d="' + hp + '" fill="none" stroke-width="1.5" stroke-dasharray="6 4" stroke-linejoin="round" style="stroke:var(--dim)" opacity=".7"/>';
   const p = hist[n - 1];
   g += '<circle cx="' + x(n - 1) + '" cy="' + y(p.t) + '" r="5.5" fill="' + tempColor(p.t) + '"/>';
-  el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%" role="img" aria-label="Temperature over the last 2 minutes">' + g + "</svg>";
+  el.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" style="width:100%" role="img" aria-label="Temperature and humidity over the last 2 minutes">' + g + "</svg>";
 }
 
 /* Status line: a coloured word (LIVE, PAUSED or OFFLINE) followed by the details. */
@@ -296,7 +305,7 @@ async function poll() {
       setStatus("LIVE", "ok", "Last updated " + new Date().toLocaleTimeString());
       const d = decode();
       if (d && d.reading && !stale) { /* an old value is not new data, so it stays off the graph */
-        hist.push({t: d.reading.t});
+        hist.push({t: d.reading.t, h: d.reading.h});
         if (hist.length > MAXN) hist.shift();
       }
       render();
