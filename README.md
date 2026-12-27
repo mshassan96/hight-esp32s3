@@ -9,7 +9,7 @@ HIGHT is a lightweight block cipher (64-bit block, 128-bit key, 32 rounds). This
 | Rounds | 32 |
 | Operations used | add mod 256, XOR, rotate (no S-box) |
 
-All numbers below were measured on the board unless a line says **saved**. Saved numbers were measured earlier with a separate test sketch or script and are copied here, not re-measured. Method, limits and the raw data are in `docs/NOTES.md` and `docs/RESULTS.md`.
+All numbers below were measured on the board unless a line says **saved**. Saved numbers come from earlier tests on the board (a separate test sketch or script) and were not repeated in the latest runs.
 
 Two benchmark runs of this firmware are quoted. The **latest run** is from 27 December 2026 (the firmware in this repository). The **earlier run** is from 19 December 2026 (an earlier build of the same project).
 
@@ -22,7 +22,7 @@ Two benchmark runs of this firmware are quoted. The **latest run** is from 27 De
 | JavaScript HIGHT in the portal, same 4 vectors | PASS (checked on a PC with Node.js) |
 | A 24-byte message encrypted by the board, then decrypted by hand from the key and ciphertext shown on the page | matches |
 
-Vectors 1 and 2 are from draft-kisa-hight-00, section 5. Vectors 3 and 4 are additional published vectors. See `docs/RESULTS.md` section 1.
+Vectors 1 and 2 are from draft-kisa-hight-00, section 5. Vectors 3 and 4 are additional published vectors.
 
 ## Speed (one block of 8 bytes, mean of 10 runs of 1,000 operations, Wi-Fi on)
 
@@ -53,7 +53,7 @@ Vectors 1 and 2 are from draft-kisa-hight-00, section 5. Vectors 3 and 4 are add
 
 ## Saved results: compiler setting, code size and stack
 
-From the `hight_test` sketch (board output kept in `docs/RESULTS.md` section 5). No other compiler setting was run for this portal firmware.
+From an earlier test on the board with a separate test sketch. No other compiler setting was run for this portal firmware.
 
 | Compiler setting | Encrypt, cycles per byte | Decrypt, cycles per byte | Flash added (bytes) | Static RAM added (bytes) |
 |---|---|---|---|---|
@@ -173,7 +173,7 @@ The file is listed in `.gitignore`. Never commit it and never paste its contents
 - DHT11 values compared with another thermometer: not done.
 - The board running from a power bank, away from the laptop: not done, on purpose.
 - Energy use: not measured. Stack use was measured only in the separate saved test sketch.
-- Other compiler settings (`-O2`, `-O3`) were not run on this portal firmware. Only the saved results are quoted.
+- Other compiler settings (`-O2`, `-O3`) were not run on this portal firmware. They were measured on the board in an earlier test, and only those saved results are quoted.
 - Why a real request costs about 7,000 more cycles than the benchmark adds up to, and why requests came about every 3 seconds in HIGHT mode against about 2 seconds in plain mode in the capture: not explained.
 - The DHT11 keep-last-value path was checked only against a stand-in server and not forced on the board.
 - Only the laptop browser was used. One board setup. Two benchmark runs.
@@ -181,11 +181,6 @@ The file is listed in `.gitignore`. Never commit it and never paste its contents
 
 ## Files
 
-`hight.h`, `hight.c` (the cipher), `hight_cipher.ino` (web server, Wi-Fi, routes), `bench.h` (test vectors and benchmarks), `sensor.h` (DHT11 feed with HIGHT-CTR), `common.h` (shared page styles, menu and helpers), `sensor_page.h`, `page.h`, `try_page.h` (the three pages), `secrets.h` (private, not shared), and the folder `docs/`:
+`hight.h`, `hight.c` (the cipher), `hight_cipher.ino` (web server, Wi-Fi, routes), `bench.h` (test vectors and benchmarks), `sensor.h` (DHT11 feed with HIGHT-CTR), `common.h` (shared page styles, menu and helpers), `sensor_page.h`, `page.h`, `try_page.h` (the three pages), `secrets.h` (private, not shared).
 
-| File in `docs/` | Contents |
-|---|---|
-| `NOTES.md` | Full notes, method, results and limits |
-| `RESULTS.md` | The raw measurements from both runs, the saved results, the worked decryption examples, and how to check a reading by hand |
-
-You do not need the board or the sensor to follow the project: the numbers, the test vectors and the captured examples are all written down, and `docs/RESULTS.md` shows how to check a reading by hand.
+You do not need the board or the sensor to follow the project: the numbers, the test vectors and the captured examples are all written down.
