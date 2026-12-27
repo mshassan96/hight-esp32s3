@@ -18,8 +18,6 @@ Files:
 | `try_page.h` | The encrypt-your-own-message page. |
 | `secrets.h` | PRIVATE. Hotspot name and password typed by the owner. Listed in `.gitignore`, must never be committed or shared. |
 | `.gitignore` | Ignores `secrets.h` and `build_opt.h`. |
-| `README.md` | Summary, setup and demo script (project root). |
-| `docs/` | This file and `RESULTS.md` (raw data). |
 
 ## Where the cipher's values came from
 
@@ -49,14 +47,14 @@ The source of vectors 3 and 4 is not recorded in this repository. The official p
 2. The JavaScript HIGHT in the portal was tested on a PC with Node.js against the same four vectors (all pass), most recently on 27 December 2026.
 3. The sketch was compiled with arduino-cli (compile only, which does not test anything on the board), then uploaded and tested by the owner on the board.
 4. On the board (27 December 2026, laptop browser, phone hotspot): the three pages load; the benchmark finished with 4 of 4 vectors and 0 failures in 10,000; the live page decrypted correctly with the demo key and showed garbage with a one-character wrong key; plain mode showed readable text; the graph grew; the sensor was recognised as real; warming it moved the number and the color; the message box said the text decrypts back.
-5. A message encrypted by the board was decrypted by hand (outside the board, with the HIGHT code of the page): the key `dd3b3db9cb28c4d39c82a1a97e7f56ff` and the 24 ciphertext bytes shown on the page gave back `HIGHT Cipher on ESP32 S3`. See `RESULTS.md` section 6.
+5. A message encrypted by the board was decrypted by hand (outside the board, with the HIGHT code of the page): the key `dd3b3db9cb28c4d39c82a1a97e7f56ff` and the 24 ciphertext bytes shown on the page gave back `HIGHT Cipher on ESP32 S3`.
 6. Wireshark on the laptop showed the plain answer readable and the HIGHT answer as 42 scrambled bytes.
 
 ## Setup used
 
 - Board ESP32S3 Dev Module, ESP32-S3-N16R8, esp32 core 4.0.0, port COM3, 115200 baud.
 - Tools: USB CDC On Boot Disabled, CPU 240MHz (WiFi), Core Debug Level None, Flash Mode QIO 80MHz, Flash Size 16MB, Partition Scheme 16M Flash (3MB APP/9.9MB FATFS), PSRAM OPI PSRAM, Upload Mode UART0 / Hardware CDC, USB Mode Hardware CDC and JTAG, Upload Speed 115200.
-- Compiler setting: the default `-Os`. No other level was built or run for this firmware.
+- Compiler setting: the default `-Os`. No other level was built or run for this firmware. `-O2` and `-O3` were measured on the board in an earlier test (see the saved results).
 - Libraries: WiFi and WebServer (included with the esp32 core), Adafruit "DHT sensor library" and Adafruit Unified Sensor.
 - Compile size at the last compile: 1,054,580 bytes of flash (33 percent of the 3 MB app partition) and 57,452 bytes of RAM (17 percent). These are compile-time figures.
 - Hardware: DHT11 with DATA on GPIO 4, VCC on 3V3, GND on GND. All pins are 3.3 V only.
@@ -76,12 +74,12 @@ The benchmark in `bench.h`:
 
 The saved results come from other tools:
 
-- `hight_test` (a separate sketch): mean of 10 runs of 10,000 chained blocks; the timing variation used the best of 8; Wi-Fi off. Sizes come from minimal sketches and stack sizes from the compiler's `-fstack-usage`.
+- A separate test sketch: mean of 10 runs of 10,000 chained blocks; the timing variation used the best of 8; Wi-Fi off. Sizes come from minimal sketches and stack sizes from the compiler's `-fstack-usage`.
 - `bench-latency.ps1` (a PowerShell script on the laptop): 200 requests for each mode, taking turns, timing each answer at the laptop. The board reports its own encryption cycles in the `X-Cycles` header of each answer.
 
 ## Results (-Os, 240 MHz)
 
-The **latest run** (27 December 2026) was copied from the portal's Benchmarks page. The **earlier run** (19 December 2026) is the saved state file of an earlier build. Full tables are in `RESULTS.md`.
+The **latest run** (27 December 2026) was copied from the portal's Benchmarks page. The **earlier run** (19 December 2026) is the saved state file of an earlier build.
 
 Correctness (both runs): 4 of 4 vectors PASS, 10,000 round trips, 0 failures.
 
@@ -114,7 +112,7 @@ Other checks:
 | CPU speed, cycles per block at 80, 160, 240 MHz | 2,432, 2,413, 2,407 | 2,450.42, 2,421.58, 2,407.35 |
 | First use, then second use (cycles) | 10,479, 4,954 | 11,211, 4,757 |
 
-Saved results (not re-measured here):
+Saved results (earlier tests on the board, not repeated in the latest runs):
 
 - Compiler setting, encrypt and decrypt cycles per byte: `-Os` 300.9 and 278.7, `-O2` 379.0 and 365.9, `-O3` 378.7 and 365.7. HIGHT was fastest at `-Os`. The cause was not investigated.
 - Code size added: 1,264 bytes at `-Os`, 1,468 at `-O2`, 2,736 at `-O3`. Static RAM added: 160 bytes at each level, which includes a 16-byte test buffer. Round keys: 136 bytes. Stack frames at `-Os`: key setup 64, encrypt 48, decrypt 48 bytes.
