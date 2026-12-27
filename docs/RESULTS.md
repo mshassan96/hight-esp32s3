@@ -1,6 +1,6 @@
 # Raw results and test data
 
-Everything measured or observed for HIGHT on the real board (ESP32-S3-N16R8, 240 MHz, compiler setting `-Os`), kept here so the project can be understood and checked without the board or the sensor. The summaries are in `README.md` (project root) and `NOTES.md` (same folder); this file is the evidence.
+Everything measured or observed for HIGHT on the real board (ESP32-S3-N16R8, 240 MHz, compiler setting `-Os`), kept here so the project can be understood and checked without the board or the sensor. This file is the evidence.
 
 Changes made to the pasted or saved text, and nothing else:
 - The hotspot name is replaced by `<hotspot>` and every local network address is replaced by `x.x.x.x`.
@@ -13,7 +13,7 @@ Contents:
 2. Earlier run, 19 December 2026 (saved state file and message CSV)
 3. Latest run, 27 December 2026 (copied from the Benchmarks page)
 4. Request latency and sensor packet cost (19 December 2026)
-5. Saved results from the `hight_test` sketch (compiler settings, size, stack)
+5. Saved results from a separate test sketch (compiler settings, size, stack)
 6. Worked example: decrypting a message from the board by hand
 7. Serial Monitor output and live readings, 27 December 2026
 8. Wireshark capture, 27 December 2026
@@ -181,9 +181,9 @@ Later readings on the portal (27 December, real sensor): 21,829 cycles (91.0 us)
 
 ---
 
-## 5. Saved results from the `hight_test` sketch
+## 5. Saved results from a separate test sketch
 
-A separate test sketch measured HIGHT at three compiler settings. These are the HIGHT rows copied from its saved results, not re-measured for the portal firmware. Method: mean of 10 runs of 10,000 chained blocks, Wi-Fi off. The raw board output is in the `hight_test` folder of the Arduino sketchbook (`serial_Os.txt`, `serial_O2.txt`, `serial_O3.txt`), outside this repository.
+A separate test sketch measured HIGHT at three compiler settings. These are the HIGHT rows from its saved results: an earlier test on the board, not repeated for the portal firmware. Method: mean of 10 runs of 10,000 chained blocks, Wi-Fi off. The raw board output is kept outside this repository.
 
 Block speed (KB means 1,000 bytes):
 
